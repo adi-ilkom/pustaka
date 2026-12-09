@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f6f5c">
+<title>Pustaka Pribadi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6f5c'/%3E%3Cpath d='M18 16h20a8 8 0 0 1 8 8v24H26a8 8 0 0 1-8-8z' fill='%23fff'/%3E%3Cpath d='M24 26h16M24 33h16M24 40h10' stroke='%231f6f5c' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f5f1;--card:#ffffff;--ink:#1d2321;--muted:#66706c;--line:#e2e0d8;
+  --brand:#1f6f5c;--brand-ink:#ffffff;--brand-soft:#e3f0ec;--danger:#b3261e;--pin:#b7791f;
+  --radius:14px;--shadow:0 1px 2px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#151917;--card:#1e2421;--ink:#e8ece9;--muted:#9aa6a1;--line:#2e3632;
+  --brand:#4fb393;--brand-ink:#0f1512;--brand-soft:#21362f;--danger:#ef6b62;--pin:#e0a84a;}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--brand)}
+.hidden{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+.bar{max-width:760px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:var(--brand);display:inline-block}
+.search{flex:1;min-width:0;position:relative}
+.search input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:999px;
+  background:var(--card);outline:none}
+.search input:focus{border-color:var(--brand)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;width:40px;height:40px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.menu{position:absolute;right:16px;top:58px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);min-width:230px;overflow:hidden;z-index:20}
+.menu button{display:block;width:100%;text-align:left;padding:12px 16px;border:0;background:none;cursor:pointer}
+.menu button:hover{background:var(--brand-soft)}
+.menu .sep{height:1px;background:var(--line)}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;
+  cursor:pointer;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.chip small{opacity:.7;margin-left:4px}
+
+/* list */
+.count{color:var(--muted);font-size:13px;margin:6px 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;
+  margin-bottom:10px;cursor:pointer;box-shadow:var(--shadow)}
+.card:active{transform:scale(.995)}
+.card h3{margin:0 0 4px;font-size:16.5px;line-height:1.35;display:flex;gap:6px;align-items:flex-start}
+.card h3 .pin{color:var(--pin);flex:none}
+.card p{margin:4px 0 8px;color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.tag{background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:1px 8px;font-weight:600}
+.lbl{border:1px solid var(--line);border-radius:6px;padding:0 7px}
+.empty{text-align:center;color:var(--muted);padding:48px 16px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+
+/* fab */
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;
+  border-radius:18px;border:0;background:var(--brand);color:var(--brand-ink);cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;z-index:6}
+.fab svg{width:28px;height:28px}
+
+/* detail */
+.toolbar{display:flex;gap:8px;align-items:center;padding:14px 0;flex-wrap:wrap}
+.toolbar .grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;font-size:14.5px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
+.btn.danger{color:var(--danger)}
+.btn svg{width:17px;height:17px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 8px}
+.doc h1.title{font-size:23px;line-height:1.3;margin:0 0 8px}
+.doc .meta{margin-bottom:14px}
+.md{overflow-wrap:anywhere}
+.md h1,.md h2,.md h3{line-height:1.3;margin:1.2em 0 .4em}
+.md h1{font-size:21px}.md h2{font-size:19px}.md h3{font-size:17px}
+.md p{margin:.6em 0}
+.md ul,.md ol{padding-left:1.4em}
+.md blockquote{margin:.8em 0;padding:.4em 1em;border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 8px 8px 0}
+.md code{background:var(--brand-soft);padding:1px 5px;border-radius:5px;font-size:.92em}
+.md pre{background:var(--brand-soft);padding:12px;border-radius:10px;overflow-x:auto}
+.md pre code{background:none;padding:0}
+.md table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:.8em 0}
+.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.md th{background:var(--brand-soft)}
+.md img{max-width:100%}
+.md hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}
+
+/* editor */
+.form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  background:var(--bg);outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--brand)}
+.field textarea{min-height:46vh;resize:vertical;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tabs button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 12px;cursor:pointer;font-size:13.5px}
+.tabs button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.preview{min-height:30vh;border:1px dashed var(--line);border-radius:10px;padding:8px 14px}
+.check{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.check input{width:18px;height:18px}
+
+/* login */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login .box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 22px}
+.login h1{margin:0 0 4px;font-size:24px}
+.login p{margin:0 0 20px;color:var(--muted);font-size:14.5px}
+.login .btn{width:100%;justify-content:center;padding:12px}
+.err{color:var(--danger);font-size:14px;margin:6px 0 10px;min-height:1em}
+
+/* toast & loading */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;
+  max-width:90vw;text-align:center}
+.loading{text-align:center;color:var(--muted);padding:40px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="vLogin" class="login hidden">
+  <form class="box" id="loginForm" autocomplete="on">
+    <h1>Pustaka Pribadi</h1>
+    <p>Masuk dengan akun Anda untuk membuka catatan.</p>
+    <div class="field"><label for="lEmail">Email</label>
+      <input id="lEmail" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="lPass">Kata sandi</label>
+      <input id="lPass" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="lErr"></div>
+    <button class="btn primary" type="submit" id="lBtn">Masuk</button>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header>
+    <div class="bar">
+      <div class="brand" id="goHome"><span class="dot"></span><span>Pustaka</span></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Cari judul, isi, label…" autocomplete="off">
+      </div>
+      <button class="iconbtn" id="menuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>
+      </button>
+    </div>
+    <div class="menu hidden" id="menu">
+      <button data-act="bak-json">Unduh cadangan (JSON)</button>
+      <button data-act="bak-md">Unduh semua catatan (Markdown)</button>
+      <button data-act="restore">Pulihkan dari cadangan JSON…</button>
+      <div class="sep"></div>
+      <button data-act="logout">Keluar</button>
+    </div>
+    <input type="file" id="restoreFile" accept="application/json,.json" class="hidden">
+  </header>
+
+  <main class="wrap">
+    <!-- LIST -->
+    <section id="vList">
+      <div class="chips" id="chips"></div>
+      <div class="count" id="count"></div>
+      <div id="list"><div class="loading">Memuat catatan…</div></div>
+    </section>
+
+    <!-- DETAIL -->
+    <section id="vDetail" class="hidden">
+      <div class="toolbar">
+        <button class="btn" data-nav="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Kembali</button>
+        <span class="grow"></span>
+        <button class="btn" id="dPin"></button>
+        <button class="btn" id="dEdit">Edit</button>
+        <button class="btn danger" id="dDel">Hapus</button>
+      </div>
+      <article class="doc">
+        <h1 class="title" id="dTitle"></h1>
+        <div class="meta" id="dMeta"></div>
+        <div class="md" id="dBody"></div>
+      </article>
+    </section>
+
+    <!-- EDITOR -->
+    <section id="vEdit" class="hidden">
+      <div class="toolbar">
+        <button class="btn" id="eCancel">Batal</button>
+        <span class="grow"></span>
+        <button class="btn primary" id="eSave">Simpan</button>
+      </div>
+      <form class="form" id="eForm" onsubmit="return false">
+        <div class="field"><label for="eJudul">Judul</label>
+          <input id="eJudul" maxlength="300" required placeholder="Misal: Teori Agenda Setting"></div>
+        <div class="field"><label for="eKat">Kategori</label>
+          <input id="eKat" list="katList" placeholder="Kuliah, Retorika, Hukum, Prompt…">
+          <datalist id="katList"></datalist></div>
+        <div class="field"><label for="eLabel">Label</label>
+          <input id="eLabel" placeholder="pisahkan dengan koma, misal: SKOM4434, ujian">
+          <div class="hint">Label membantu pencarian. Boleh dikosongkan.</div></div>
+        <div class="field">
+          <label>Isi</label>
+          <div class="tabs"><button type="button" id="tWrite" class="on">Tulis</button><button type="button" id="tPrev">Pratinjau</button></div>
+          <textarea id="eIsi" placeholder="Tulis catatan di sini.&#10;&#10;Tips format:&#10;## Subjudul&#10;**tebal**, *miring*&#10;- poin&#10;1. nomor&#10;> kutipan"></textarea>
+          <div class="md preview hidden" id="ePrev"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="ePin"> Sematkan di paling atas</label>
+      </form>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" aria-label="Catatan baru">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<script>
+/* ===== KONFIGURASI ===== */
+const SUPABASE_URL = "https://jfdmxhmeqyschdmnwzsb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_102wyyl_Tj4kJBiUJsFFEQ_Q1BoNVyZ";
+const TABEL = "pustaka_catatan";
+const KATEGORI_AWAL = ["Kuliah", "Retorika", "Hukum", "Prompt", "Umum"];
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, storageKey: "pustaka-auth" }
+});
+
+/* ===== STATE ===== */
+let notes = [];
+let activeCat = "Semua";
+let editingId = null;
+let dirty = false;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = (s) => DOMPurify.sanitize(marked.parse(s || "", { breaks: true, gfm: true }));
+const plain = (s) => String(s || "").replace(/[#>*_`|\-\[\]()]/g, " ").replace(/\s+/g, " ").trim();
+const tgl = (d) => new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+function toast(msg, ms = 2400) {
+  const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), ms);
+}
+
+/* ===== AUTH ===== */
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (data.session) startApp(); else showLogin();
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === "SIGNED_OUT" || !session) showLogin();
+  });
+}
+function showLogin() {
+  $("app").classList.add("hidden"); $("vLogin").classList.remove("hidden");
+}
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("lErr").textContent = ""; $("lBtn").disabled = true; $("lBtn").textContent = "Memeriksa…";
+  const { error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
+  $("lBtn").disabled = false; $("lBtn").textContent = "Masuk";
+  if (error) { $("lErr").textContent = /Invalid login/i.test(error.message) ? "Email atau kata sandi salah." : error.message; return; }
+  $("lPass").value = "";
+  startApp();
+});
+async function startApp() {
+  $("vLogin").classList.add("hidden"); $("app").classList.remove("hidden");
+  await loadNotes();
+  route();
+}
+
+/* ===== DATA ===== */
+async function loadNotes() {
+  const { data, error } = await sb.from(TABEL)
+    .select("id,judul,kategori,label,isi,disematkan,dibuat,diubah")
+    .order("disematkan", { ascending: false })
+    .order("diubah", { ascending: false });
+  if (error) { $("list").innerHTML = `<div class="empty"><b>Gagal memuat</b>${esc(error.message)}</div>`; return; }
+  notes = data || [];
+}
+function sortNotes() {
+  notes.sort((a, b) => (b.disematkan - a.disematkan) || (new Date(b.diubah) - new Date(a.diubah)));
+}
+function categories() {
+  const set = new Map();
+  notes.forEach(n => set.set(n.kategori, (set.get(n.kategori) || 0) + 1));
+  return [...set.entries()].sort((a, b) => a[0].localeCompare(b[0], "id"));
+}
+
+/* ===== ROUTER ===== */
+window.addEventListener("hashchange", () => route());
+function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+function route() {
+  const h = location.hash || "#/";
+  closeMenu();
+  ["vList", "vDetail", "vEdit"].forEach(v => $(v).classList.add("hidden"));
+  $("fab").classList.remove("hidden");
+  let m;
+  if (h === "#/baru") return openEditor(null);
+  if ((m = h.match(/^#\/edit\/(.+)$/))) return openEditor(m[1]);
+  if ((m = h.match(/^#\/catatan\/(.+)$/))) return openDetail(m[1]);
+  renderList();
+}
+
+/* ===== LIST ===== */
+function renderList() {
+  $("vList").classList.remove("hidden");
+  const cats = categories();
+  if (activeCat !== "Semua" && !cats.find(c => c[0] === activeCat)) activeCat = "Semua";
+  $("chips").innerHTML =
+    `<button class="chip ${activeCat === "Semua" ? "on" : ""}" data-cat="Semua">Semua<small>${notes.length}</small></button>` +
+    cats.map(([c, n]) => `<button class="chip ${activeCat === c ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}<small>${n}</small></button>`).join("");
+
+  const q = $("q").value.trim().toLowerCase();
+  const words = q.split(/\s+/).filter(Boolean);
+  const shown = notes.filter(n => {
+    if (activeCat !== "Semua" && n.kategori !== activeCat) return false;
+    if (!words.length) return true;
+    const hay = (n.judul + " " + n.kategori + " " + (n.label || []).join(" ") + " " + n.isi).toLowerCase();
+    return words.every(w => hay.includes(w));
+  });
+
+  $("count").textContent = q ? `${shown.length} catatan cocok dengan “${$("q").value.trim()}”` : `${shown.length} catatan`;
+
+  if (!notes.length) {
+    $("list").innerHTML = `<div class="empty"><b>Belum ada catatan</b>Tekan tombol + di kanan bawah untuk membuat catatan pertama.</div>`;
+    return;
+  }
+  if (!shown.length) { $("list").innerHTML = `<div class="empty"><b>Tidak ditemukan</b>Coba kata kunci lain.</div>`; return; }
+
+  $("list").innerHTML = shown.map(n => `
+    <div class="card" data-id="${n.id}">
+      <h3>${n.disematkan ? '<span class="pin" title="Disematkan">★</span>' : ""}<span>${esc(n.judul)}</span></h3>
+      ${n.isi ? `<p>${esc(plain(n.isi).slice(0, 220))}</p>` : ""}
+      <div class="meta"><span class="tag">${esc(n.kategori)}</span>
+        ${(n.label || []).map(l => `<span class="lbl">${esc(l)}</span>`).join("")}
+        <span>· ${tgl(n.diubah)}</span></div>
+    </div>`).join("");
+}
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  activeCat = b.dataset.cat; renderList();
+});
+$("list").addEventListener("click", e => {
+  const c = e.target.closest(".card"); if (c) go("#/catatan/" + c.dataset.id);
+});
+let qTimer;
+$("q").addEventListener("input", () => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { if ((location.hash || "#/") !== "#/") go("#/"); else renderList(); }, 150);
+});
+
+/* ===== DETAIL ===== */
+function openDetail(id) {
+  const n = notes.find(x => x.id === id);
+  if (!n) { toast("Catatan tidak ditemukan"); return go("#/"); }
+  $("vDetail").classList.remove("hidden");
+  $("dTitle").textContent = n.judul;
+  $("dMeta").innerHTML = `<span class="tag">${esc(n.kategori)}</span>` +
+    (n.label || []).map(l => `<span class="lbl">${esc(l)}</span>`).join("") +
+    `<span>· diubah ${tgl(n.diubah)}</span>`;
+  $("dBody").innerHTML = n.isi ? md(n.isi) : `<p style="color:var(--muted)">(Belum ada isi)</p>`;
+  $("dPin").textContent = n.disematkan ? "★ Lepas sematan" : "☆ Sematkan";
+  $("dPin").onclick = () => togglePin(n);
+  $("dEdit").onclick = () => go("#/edit/" + n.id);
+  $("dDel").onclick = () => removeNote(n);
+  window.scrollTo(0, 0);
+}
+async function togglePin(n) {
+  const { data, error } = await sb.from(TABEL).update({ disematkan: !n.disematkan }).eq("id", n.id).select().single();
+  if (error) return toast("Gagal: " + error.message);
+  Object.assign(n, data); sortNotes(); openDetail(n.id);
+  toast(n.disematkan ? "Disematkan" : "Sematan dilepas");
+}
+async function removeNote(n) {
+  if (!confirm(`Hapus catatan “${n.judul}”?\n\nTindakan ini tidak bisa dibatalkan.`)) return;
+  const { error } = await sb.from(TABEL).delete().eq("id", n.id);
+  if (error) return toast("Gagal menghapus: " + error.message);
+  notes = notes.filter(x => x.id !== n.id);
+  toast("Catatan dihapus"); go("#/");
+}
+
+/* ===== EDITOR ===== */
+function openEditor(id) {
+  $("vEdit").classList.remove("hidden"); $("fab").classList.add("hidden");
+  const n = id ? notes.find(x => x.id === id) : null;
+  if (id && !n) { toast("Catatan tidak ditemukan"); return go("#/"); }
+  editingId = n ? n.id : null;
+  $("eJudul").value = n ? n.judul : "";
+  $("eKat").value = n ? n.kategori : (activeCat !== "Semua" ? activeCat : "");
+  $("eLabel").value = n ? (n.label || []).join(", ") : "";
+  $("eIsi").value = n ? n.isi : "";
+  $("ePin").checked = n ? n.disematkan : false;
+  const all = new Set([...KATEGORI_AWAL, ...notes.map(x => x.kategori)]);
+  $("katList").innerHTML = [...all].map(k => `<option value="${esc(k)}">`).join("");
+  showWrite(); dirty = false;
+  window.scrollTo(0, 0);
+  if (!n) setTimeout(() => $("eJudul").focus(), 50);
+}
+["eJudul", "eKat", "eLabel", "eIsi", "ePin"].forEach(id => $(id).addEventListener("input", () => dirty = true));
+function showWrite() { $("tWrite").classList.add("on"); $("tPrev").classList.remove("on"); $("eIsi").classList.remove("hidden"); $("ePrev").classList.add("hidden"); }
+$("tWrite").onclick = showWrite;
+$("tPrev").onclick = () => {
+  $("tPrev").classList.add("on"); $("tWrite").classList.remove("on");
+  $("ePrev").innerHTML = $("eIsi").value.trim() ? md($("eIsi").value) : `<p style="color:var(--muted)">(Kosong)</p>`;
+  $("eIsi").classList.add("hidden"); $("ePrev").classList.remove("hidden");
+};
+$("eCancel").onclick = () => {
+  if (dirty && !confirm("Perubahan belum disimpan. Tetap keluar?")) return;
+  dirty = false;
+  go(editingId ? "#/catatan/" + editingId : "#/");
+};
+$("eSave").onclick = saveNote;
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && !$("vEdit").classList.contains("hidden")) { e.preventDefault(); saveNote(); }
+});
+async function saveNote() {
+  const judul = $("eJudul").value.trim();
+  if (!judul) { toast("Judul wajib diisi"); $("eJudul").focus(); return; }
+  const row = {
+    judul,
+    kategori: $("eKat").value.trim() || "Umum",
+    label: $("eLabel").value.split(",").map(s => s.trim()).filter(Boolean),
+    isi: $("eIsi").value,
+    disematkan: $("ePin").checked
+  };
+  $("eSave").disabled = true; $("eSave").textContent = "Menyimpan…";
+  const res = editingId
+    ? await sb.from(TABEL).update(row).eq("id", editingId).select().single()
+    : await sb.from(TABEL).insert(row).select().single();
+  $("eSave").disabled = false; $("eSave").textContent = "Simpan";
+  if (res.error) return toast("Gagal menyimpan: " + res.error.message, 4000);
+  const i = notes.findIndex(x => x.id === res.data.id);
+  if (i >= 0) notes[i] = res.data; else notes.push(res.data);
+  sortNotes(); dirty = false;
+  toast("Tersimpan");
+  go("#/catatan/" + res.data.id);
+}
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ===== MENU: cadangan, pulihkan, keluar ===== */
+function closeMenu() { $("menu").classList.add("hidden"); }
+$("menuBtn").onclick = (e) => { e.stopPropagation(); $("menu").classList.toggle("hidden"); };
+document.addEventListener("click", e => { if (!e.target.closest("#menu")) closeMenu(); });
+$("goHome").onclick = () => { $("q").value = ""; activeCat = "Semua"; go("#/"); };
+document.querySelectorAll("[data-nav=back]").forEach(b => b.onclick = () => go("#/"));
+$("fab").onclick = () => go("#/baru");
+
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+
+$("menu").addEventListener("click", async e => {
+  const act = e.target.dataset.act; if (!act) return;
+  closeMenu();
+  if (act === "bak-json") {
+    await loadNotes();
+    download(`pustaka-cadangan-${stamp()}.json`, JSON.stringify({ versi: 1, diekspor: new Date().toISOString(), catatan: notes }, null, 2), "application/json");
+    toast(`${notes.length} catatan dicadangkan`);
+  }
+  if (act === "bak-md") {
+    await loadNotes();
+    const text = notes.map(n =>
+      `# ${n.judul}\n\nKategori: ${n.kategori}` + (n.label?.length ? ` · Label: ${n.label.join(", ")}` : "") +
+      ` · Diubah: ${tgl(n.diubah)}\n\n${n.isi}\n`).join("\n---\n\n");
+    download(`pustaka-${stamp()}.md`, text, "text/markdown");
+  }
+  if (act === "restore") $("restoreFile").click();
+  if (act === "logout") { if (confirm("Keluar dari Pustaka?")) { await sb.auth.signOut(); notes = []; showLogin(); } }
+});
+
+$("restoreFile").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  let list;
+  try { const j = JSON.parse(await file.text()); list = Array.isArray(j) ? j : j.catatan; }
+  catch { return toast("File bukan cadangan yang valid"); }
+  if (!Array.isArray(list) || !list.length) return toast("Cadangan kosong");
+  const existing = new Set(notes.map(n => n.id));
+  const baru = list.filter(n => n && n.judul && !existing.has(n.id));
+  if (!baru.length) return toast("Semua catatan di cadangan sudah ada");
+  if (!confirm(`Pulihkan ${baru.length} catatan dari cadangan?\nCatatan yang sudah ada tidak akan ditimpa.`)) return;
+  const rows = baru.map(n => ({
+    judul: String(n.judul).slice(0, 300), kategori: n.kategori || "Umum",
+    label: Array.isArray(n.label) ? n.label : [], isi: n.isi || "", disematkan: !!n.disematkan,
+    ...(n.dibuat ? { dibuat: n.dibuat } : {})
+  }));
+  const { error } = await sb.from(TABEL).insert(rows);
+  if (error) return toast("Gagal memulihkan: " + error.message, 4000);
+  await loadNotes(); route();
+  toast(`${rows.length} catatan dipulihkan`);
+});
+
+boot();
+</script>
+</body>
+</html>
