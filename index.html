@@ -113,6 +113,18 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .tabs{display:flex;gap:6px;margin-bottom:6px}
 .tabs button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 12px;cursor:pointer;font-size:13.5px}
 .tabs button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.field textarea#eKet{min-height:112px;font-family:inherit;font-size:15px;line-height:1.55}
+.tabs .copybtn{margin-left:auto}
+.copybtn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 12px;cursor:pointer;
+  font-size:13.5px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,border-color .15s}
+.copybtn svg{width:15px;height:15px}
+.copybtn:hover{border-color:var(--brand);color:var(--brand)}
+.copybtn.ok,.copybtn.ok:hover{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.ket{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:0 10px 10px 0;
+  padding:10px 14px;margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.ket .cap,.isihead .cap{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand);margin-bottom:4px}
+.isihead{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
+.isihead .cap{margin:0}
 .preview{min-height:30vh;border:1px dashed var(--line);border-radius:10px;padding:8px 14px}
 .check{display:flex;align-items:center;gap:8px;font-size:14.5px}
 .check input{width:18px;height:18px}
@@ -155,7 +167,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
       <div class="brand" id="goHome"><span class="dot"></span><span>Pustaka</span></div>
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Cari judul, isi, label…" autocomplete="off">
+        <input id="q" type="search" placeholder="Cari judul, isi, keterangan…" autocomplete="off">
       </div>
       <button class="iconbtn" id="menuBtn" aria-label="Menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>
@@ -191,6 +203,9 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
       <article class="doc">
         <h1 class="title" id="dTitle"></h1>
         <div class="meta" id="dMeta"></div>
+        <div class="ket hidden" id="dKet"><span class="cap">Keterangan / Cara Pakai</span><span id="dKetTxt"></span></div>
+        <div class="isihead" id="dIsiHead"><span class="cap" style="color:var(--muted)">Isi</span>
+          <button type="button" class="copybtn" id="dCopy"></button></div>
         <div class="md" id="dBody"></div>
       </article>
     </section>
@@ -208,12 +223,12 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
         <div class="field"><label for="eKat">Kategori</label>
           <input id="eKat" list="katList" placeholder="Kuliah, Retorika, Hukum, Prompt…">
           <datalist id="katList"></datalist></div>
-        <div class="field"><label for="eLabel">Label</label>
-          <input id="eLabel" placeholder="pisahkan dengan koma, misal: SKOM4434, ujian">
-          <div class="hint">Label membantu pencarian. Boleh dikosongkan.</div></div>
+        <div class="field"><label for="eKet">Keterangan / Cara Pakai</label>
+          <textarea id="eKet" rows="4" placeholder="Tulis cara pakai, catatan singkat, atau sumber di sini (boleh dikosongkan)..."></textarea>
+          <div class="hint">Ikut dicari lewat kolom pencarian. Tidak ikut tersalin saat menekan “Salin”.</div></div>
         <div class="field">
           <label>Isi</label>
-          <div class="tabs"><button type="button" id="tWrite" class="on">Tulis</button><button type="button" id="tPrev">Pratinjau</button></div>
+          <div class="tabs"><button type="button" id="tWrite" class="on">Tulis</button><button type="button" id="tPrev">Pratinjau</button><button type="button" class="copybtn" id="eCopy"></button></div>
           <textarea id="eIsi" placeholder="Tulis catatan di sini.&#10;&#10;Tips format:&#10;## Subjudul&#10;**tebal**, *miring*&#10;- poin&#10;1. nomor&#10;> kutipan"></textarea>
           <div class="md preview hidden" id="ePrev"></div>
         </div>
@@ -254,6 +269,38 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&
 const md = (s) => DOMPurify.sanitize(marked.parse(s || "", { breaks: true, gfm: true }));
 const plain = (s) => String(s || "").replace(/[#>*_`|\-\[\]()]/g, " ").replace(/\s+/g, " ").trim();
 const tgl = (d) => new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+/* Keterangan / Cara Pakai disimpan di kolom lama "label" (array teks) agar skema database tidak berubah.
+   Data lama berupa beberapa tag (["SKOM4434","ujian"]) otomatis dibaca sebagai "SKOM4434, ujian". */
+const ket = (n) => {
+  const v = n && n.label;
+  if (Array.isArray(v)) return v.filter(x => x != null && String(x).trim() !== "").map(String).join(", ");
+  return typeof v === "string" ? v : "";
+};
+const ketToLabel = (s) => { const t = String(s || "").trim(); return t ? [t] : []; };
+
+/* ===== SALIN ===== */
+const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+function resetCopyBtn(btn) { clearTimeout(btn._t); btn.classList.remove("ok"); btn.innerHTML = ICON_COPY + "<span>Salin</span>"; }
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) { /* lanjut ke cara cadangan */ }
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+  ta.remove();
+  return ok;
+}
+async function handleCopy(btn, text) {
+  if (!text) return toast("Isi masih kosong");
+  if (!(await copyText(text))) return toast("Gagal menyalin. Salin manual dari kolom Isi.");
+  btn.classList.add("ok"); btn.innerHTML = ICON_OK + "<span>Tersalin!</span>";
+  clearTimeout(btn._t); btn._t = setTimeout(() => resetCopyBtn(btn), 2000);
+}
 
 function toast(msg, ms = 2400) {
   const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
@@ -333,7 +380,7 @@ function renderList() {
   const shown = notes.filter(n => {
     if (activeCat !== "Semua" && n.kategori !== activeCat) return false;
     if (!words.length) return true;
-    const hay = (n.judul + " " + n.kategori + " " + (n.label || []).join(" ") + " " + n.isi).toLowerCase();
+    const hay = (n.judul + " " + n.kategori + " " + ket(n) + " " + (n.isi || "")).toLowerCase();
     return words.every(w => hay.includes(w));
   });
 
@@ -350,7 +397,6 @@ function renderList() {
       <h3>${n.disematkan ? '<span class="pin" title="Disematkan">★</span>' : ""}<span>${esc(n.judul)}</span></h3>
       ${n.isi ? `<p>${esc(plain(n.isi).slice(0, 220))}</p>` : ""}
       <div class="meta"><span class="tag">${esc(n.kategori)}</span>
-        ${(n.label || []).map(l => `<span class="lbl">${esc(l)}</span>`).join("")}
         <span>· ${tgl(n.diubah)}</span></div>
     </div>`).join("");
 }
@@ -374,9 +420,14 @@ function openDetail(id) {
   $("vDetail").classList.remove("hidden");
   $("dTitle").textContent = n.judul;
   $("dMeta").innerHTML = `<span class="tag">${esc(n.kategori)}</span>` +
-    (n.label || []).map(l => `<span class="lbl">${esc(l)}</span>`).join("") +
     `<span>· diubah ${tgl(n.diubah)}</span>`;
+  const k = ket(n).trim();
+  $("dKetTxt").textContent = k;
+  $("dKet").classList.toggle("hidden", !k);
   $("dBody").innerHTML = n.isi ? md(n.isi) : `<p style="color:var(--muted)">(Belum ada isi)</p>`;
+  resetCopyBtn($("dCopy"));
+  $("dCopy").classList.toggle("hidden", !n.isi);
+  $("dCopy").onclick = () => handleCopy($("dCopy"), n.isi || "");
   $("dPin").textContent = n.disematkan ? "★ Lepas sematan" : "☆ Sematkan";
   $("dPin").onclick = () => togglePin(n);
   $("dEdit").onclick = () => go("#/edit/" + n.id);
@@ -405,7 +456,8 @@ function openEditor(id) {
   editingId = n ? n.id : null;
   $("eJudul").value = n ? n.judul : "";
   $("eKat").value = n ? n.kategori : (activeCat !== "Semua" ? activeCat : "");
-  $("eLabel").value = n ? (n.label || []).join(", ") : "";
+  $("eKet").value = n ? ket(n) : "";
+  resetCopyBtn($("eCopy"));
   $("eIsi").value = n ? n.isi : "";
   $("ePin").checked = n ? n.disematkan : false;
   const all = new Set([...KATEGORI_AWAL, ...notes.map(x => x.kategori)]);
@@ -414,7 +466,7 @@ function openEditor(id) {
   window.scrollTo(0, 0);
   if (!n) setTimeout(() => $("eJudul").focus(), 50);
 }
-["eJudul", "eKat", "eLabel", "eIsi", "ePin"].forEach(id => $(id).addEventListener("input", () => dirty = true));
+["eJudul", "eKat", "eKet", "eIsi", "ePin"].forEach(id => $(id).addEventListener("input", () => dirty = true));
 function showWrite() { $("tWrite").classList.add("on"); $("tPrev").classList.remove("on"); $("eIsi").classList.remove("hidden"); $("ePrev").classList.add("hidden"); }
 $("tWrite").onclick = showWrite;
 $("tPrev").onclick = () => {
@@ -422,6 +474,7 @@ $("tPrev").onclick = () => {
   $("ePrev").innerHTML = $("eIsi").value.trim() ? md($("eIsi").value) : `<p style="color:var(--muted)">(Kosong)</p>`;
   $("eIsi").classList.add("hidden"); $("ePrev").classList.remove("hidden");
 };
+$("eCopy").onclick = () => handleCopy($("eCopy"), $("eIsi").value);
 $("eCancel").onclick = () => {
   if (dirty && !confirm("Perubahan belum disimpan. Tetap keluar?")) return;
   dirty = false;
@@ -437,7 +490,7 @@ async function saveNote() {
   const row = {
     judul,
     kategori: $("eKat").value.trim() || "Umum",
-    label: $("eLabel").value.split(",").map(s => s.trim()).filter(Boolean),
+    label: ketToLabel($("eKet").value),
     isi: $("eIsi").value,
     disematkan: $("ePin").checked
   };
@@ -483,8 +536,9 @@ $("menu").addEventListener("click", async e => {
   if (act === "bak-md") {
     await loadNotes();
     const text = notes.map(n =>
-      `# ${n.judul}\n\nKategori: ${n.kategori}` + (n.label?.length ? ` · Label: ${n.label.join(", ")}` : "") +
-      ` · Diubah: ${tgl(n.diubah)}\n\n${n.isi}\n`).join("\n---\n\n");
+      `# ${n.judul}\n\nKategori: ${n.kategori} · Diubah: ${tgl(n.diubah)}\n\n` +
+      (ket(n).trim() ? `> **Keterangan / Cara Pakai:**\n> ${ket(n).trim().replace(/\n/g, "\n> ")}\n\n` : "") +
+      `${n.isi}\n`).join("\n---\n\n");
     download(`pustaka-${stamp()}.md`, text, "text/markdown");
   }
   if (act === "restore") $("restoreFile").click();
@@ -504,7 +558,8 @@ $("restoreFile").addEventListener("change", async e => {
   if (!confirm(`Pulihkan ${baru.length} catatan dari cadangan?\nCatatan yang sudah ada tidak akan ditimpa.`)) return;
   const rows = baru.map(n => ({
     judul: String(n.judul).slice(0, 300), kategori: n.kategori || "Umum",
-    label: Array.isArray(n.label) ? n.label : [], isi: n.isi || "", disematkan: !!n.disematkan,
+    label: Array.isArray(n.label) ? n.label.map(String) : ketToLabel(n.label ?? n.keterangan),
+    isi: n.isi || "", disematkan: !!n.disematkan,
     ...(n.dibuat ? { dibuat: n.dibuat } : {})
   }));
   const { error } = await sb.from(TABEL).insert(rows);
