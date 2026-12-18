@@ -121,10 +121,24 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .copybtn:hover{border-color:var(--brand);color:var(--brand)}
 .copybtn.ok,.copybtn.ok:hover{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .ket{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:0 10px 10px 0;
-  padding:10px 14px;margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+  padding:10px 14px;margin:0;overflow-wrap:anywhere;font-size:14.5px}
 .ket .cap,.isihead .cap{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand);margin-bottom:4px}
-.isihead{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
-.isihead .cap{margin:0}
+/* markdown di dalam kotak keterangan: rapatkan margin & bedakan latar elemen yang biasanya hijau muda */
+.ket .md> :first-child{margin-top:0}
+.ket .md> :last-child{margin-bottom:0}
+.ket .md h1,.ket .md h2,.ket .md h3{margin:.8em 0 .3em}
+.ket .md h1{font-size:18px}.ket .md h2{font-size:17px}.ket .md h3{font-size:15.5px}
+.ket .md blockquote{background:var(--card);border-left-color:var(--muted)}
+.ket .md code,.ket .md pre,.ket .md th{background:var(--card)}
+/* kotak ISI */
+.isibox{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 10px}
+.ket:not(.hidden) + .isibox{margin-top:22px}
+.isihead{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--bg);border-bottom:1px solid var(--line);padding:8px 10px 8px 14px}
+.isihead .cap{margin:0;color:var(--muted)}
+.isihead .copybtn{background:var(--card)}
+.isihead .copybtn.ok{background:var(--brand)}
+.isibox > .md{padding:6px 16px 10px}
 .preview{min-height:30vh;border:1px dashed var(--line);border-radius:10px;padding:8px 14px}
 .check{display:flex;align-items:center;gap:8px;font-size:14.5px}
 .check input{width:18px;height:18px}
@@ -203,10 +217,12 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
       <article class="doc">
         <h1 class="title" id="dTitle"></h1>
         <div class="meta" id="dMeta"></div>
-        <div class="ket hidden" id="dKet"><span class="cap">Keterangan / Cara Pakai</span><span id="dKetTxt"></span></div>
-        <div class="isihead" id="dIsiHead"><span class="cap" style="color:var(--muted)">Isi</span>
-          <button type="button" class="copybtn" id="dCopy"></button></div>
-        <div class="md" id="dBody"></div>
+        <div class="ket hidden" id="dKet"><span class="cap">Keterangan / Cara Pakai</span><div class="md" id="dKetTxt"></div></div>
+        <div class="isibox">
+          <div class="isihead"><span class="cap">Isi</span>
+            <button type="button" class="copybtn" id="dCopy" data-label="Salin Isi"></button></div>
+          <div class="md" id="dBody"></div>
+        </div>
       </article>
     </section>
 
@@ -282,7 +298,7 @@ const ketToLabel = (s) => { const t = String(s || "").trim(); return t ? [t] : [
 /* ===== SALIN ===== */
 const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-function resetCopyBtn(btn) { clearTimeout(btn._t); btn.classList.remove("ok"); btn.innerHTML = ICON_COPY + "<span>Salin</span>"; }
+function resetCopyBtn(btn) { clearTimeout(btn._t); btn.classList.remove("ok"); btn.innerHTML = ICON_COPY + `<span>${btn.dataset.label || "Salin"}</span>`; }
 async function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) {
     try { await navigator.clipboard.writeText(text); return true; } catch (_) { /* lanjut ke cara cadangan */ }
@@ -422,7 +438,7 @@ function openDetail(id) {
   $("dMeta").innerHTML = `<span class="tag">${esc(n.kategori)}</span>` +
     `<span>· diubah ${tgl(n.diubah)}</span>`;
   const k = ket(n).trim();
-  $("dKetTxt").textContent = k;
+  $("dKetTxt").innerHTML = k ? md(k) : "";
   $("dKet").classList.toggle("hidden", !k);
   $("dBody").innerHTML = n.isi ? md(n.isi) : `<p style="color:var(--muted)">(Belum ada isi)</p>`;
   resetCopyBtn($("dCopy"));
